@@ -1,6 +1,6 @@
 {
-  "name": "Vencedora Despachos",
-  "short_name": "Vencedora",
+  "name": "Inversiones Puengar",
+  "short_name": "Puengar",
   "description": "Sistema de gestión de despachos con funcionalidad offline",
   "start_url": "/",
   "display": "standalone",

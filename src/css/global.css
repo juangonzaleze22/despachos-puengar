@@ -8,30 +8,152 @@
 @tailwind components;
 @tailwind utilities;
 
-
 @layer base {
-  /* El tema se aplica dinámicamente mediante JavaScript */
-  /* Por defecto, usar modo oscuro si no hay preferencia guardada */
-  html:not(.light) {
-    @apply dark;
+  html {
+    color-scheme: light;
   }
-  
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
-    @apply font-body bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-200;
+    @apply font-body bg-app-bgLight text-slate-900 transition-colors duration-200 dark:bg-app-bgDark dark:text-slate-100;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
+
+  #root {
+    @apply min-h-screen;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-title;
   }
 }
 
 @layer components {
-  /* Componentes personalizados si es necesario */
-  /* Preferir usar componentes de Flowbite */
+  .app-shell {
+    @apply min-h-screen bg-gradient-to-br from-app-bgLight via-white to-brand-50/70 dark:from-slate-950 dark:via-slate-950 dark:to-brand-950/30;
+  }
+
+  .app-main {
+    @apply relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8;
+  }
+
+  .page-title {
+    @apply font-title text-3xl font-bold tracking-tight text-slate-900 dark:text-white;
+  }
+
+  .page-subtitle {
+    @apply mt-2 font-body text-sm text-slate-600 dark:text-slate-400;
+  }
+
+  .app-panel {
+    @apply rounded-3xl border border-app-borderLight bg-white/95 shadow-panel backdrop-blur-sm dark:border-app-borderDark dark:bg-app-panelDark/95;
+  }
+
+  .app-card {
+    @apply rounded-2xl border border-app-borderLight bg-white/90 shadow-panel backdrop-blur-sm transition-all dark:border-app-borderDark dark:bg-slate-900/85;
+  }
+
+  .app-card-hover {
+    @apply hover:-translate-y-0.5 hover:border-brand-300/70 hover:shadow-glow dark:hover:border-brand-500/40;
+  }
+
+  .app-label {
+    @apply mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300;
+  }
+
+  .app-input {
+    @apply block w-full rounded-xl border border-app-borderLight bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-200/60 dark:border-app-borderDark dark:bg-slate-800/90 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-brand-500 dark:focus:ring-brand-500/20;
+  }
+
+  .app-select {
+    @apply app-input pr-10;
+  }
+
+  .app-textarea {
+    @apply app-input min-h-[120px];
+  }
+
+  .btn-base {
+    @apply inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-medium transition-all focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn-base bg-brand-500 text-slate-950 hover:bg-brand-400 focus:ring-brand-200 dark:bg-brand-500 dark:text-slate-950 dark:hover:bg-brand-400 dark:focus:ring-brand-500/25;
+  }
+
+  .btn-secondary {
+    @apply btn-base border border-app-borderLight bg-white text-slate-700 hover:bg-brand-50 focus:ring-slate-200 dark:border-app-borderDark dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus:ring-slate-700;
+  }
+
+  .btn-ghost {
+    @apply btn-base bg-transparent text-slate-600 hover:bg-slate-100 focus:ring-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 dark:focus:ring-slate-700;
+  }
+
+  .btn-danger {
+    @apply btn-base bg-red-600 text-white hover:bg-red-700 focus:ring-red-200 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-500/20;
+  }
+
+  .filter-chip {
+    @apply rounded-xl border border-app-borderLight bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-all hover:border-brand-300 hover:bg-brand-50 dark:border-app-borderDark dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-500/50 dark:hover:bg-slate-800;
+  }
+
+  .filter-chip-active {
+    @apply border-brand-500 bg-brand-500 text-slate-950 shadow-glow dark:border-brand-500 dark:bg-brand-500 dark:text-slate-950;
+  }
+
+  .table-shell {
+    @apply overflow-hidden rounded-3xl border border-app-borderLight bg-white/95 shadow-panel dark:border-app-borderDark dark:bg-slate-900/90;
+  }
+
+  .table-header {
+    @apply bg-brand-50/80 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-800/90 dark:text-slate-400;
+  }
+
+  .table-row {
+    @apply border-b border-app-borderLight transition-colors hover:bg-brand-50/60 dark:border-slate-800 dark:hover:bg-slate-800/70;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium;
+  }
+
+  .metric-card {
+    @apply app-card app-card-hover flex items-center gap-4 p-6;
+  }
+
+  .metric-icon {
+    @apply flex h-14 w-14 items-center justify-center rounded-2xl border;
+  }
+
+  .login-surface {
+    @apply bg-gradient-to-br from-brand-100 via-white to-brand-50 dark:from-slate-950 dark:via-slate-900 dark:to-brand-950/60;
+  }
+
+  .login-brand-panel {
+    @apply relative overflow-hidden rounded-3xl border border-app-borderLight bg-gradient-to-br from-white via-brand-50 to-brand-100 text-slate-900 shadow-panel dark:border-app-borderDark dark:bg-gradient-to-br dark:from-slate-950 dark:via-slate-900 dark:to-brand-950/70 dark:text-white;
+  }
 }
 
 @layer utilities {
   /* Animaciones para toasts */
+  @keyframes bounce-in {
+    0% {
+      transform: translate(-50%, 24px) scale(0.96);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
+    }
+  }
+
   @keyframes slide-in-right {
     from {
       transform: translateX(100%);
@@ -54,6 +176,10 @@
 
   .animate-slide-in-right {
     animation: slide-in-right 0.3s ease-out;
+  }
+
+  .animate-bounce-in {
+    animation: bounce-in 0.25s ease-out;
   }
 
   .animate-fade-out {

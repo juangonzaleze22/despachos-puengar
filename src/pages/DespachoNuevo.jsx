@@ -101,6 +101,12 @@ function DespachoNuevo() {
         }
     };
 
+    const handleIdFacturaKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSaving(true);
@@ -181,7 +187,7 @@ function DespachoNuevo() {
         return (
             <Layout title="Cargando...">
                 <div className="flex justify-center items-center h-64">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                    <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-brand-500"></div>
                 </div>
             </Layout>
         );
@@ -190,20 +196,20 @@ function DespachoNuevo() {
     return (
         <Layout title={isEditing ? "Editar Despacho" : "Nuevo Despacho"}>
             <div className="mb-6">
-                <h2 className="text-3xl font-title font-bold text-gray-900 dark:text-white">
+                <h2 className="page-title">
                     {isEditing ? `Editar Despacho #${formData.idFactura}` : "Nuevo Despacho"}
                 </h2>
-                <p className="mt-2 text-gray-600 dark:text-gray-400 font-body">
+                <p className="page-subtitle">
                     {isEditing ? "Modifica la información del despacho" : "Completa la información del nuevo despacho"}
                 </p>
             </div>
 
             <div className="max-w-4xl mx-auto">
-                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow p-6">
+                <div className="app-panel p-6 sm:p-8">
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label htmlFor="idFactura" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                                <label htmlFor="idFactura" className="app-label font-body">
                                     Nº Factura *
                                 </label>
                                 <input
@@ -213,7 +219,8 @@ function DespachoNuevo() {
                                     ref={idFacturaRef}
                                     value={formData.idFactura}
                                     onChange={handleChange}
-                                    className={`bg-gray-50 dark:bg-gray-700 border text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 ${fieldError ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 dark:border-gray-600'}`}
+                                    onKeyDown={handleIdFacturaKeyDown}
+                                    className={`app-input ${fieldError ? 'border-red-500 focus:border-red-500 focus:ring-red-200 dark:focus:ring-red-500/20' : ''}`}
                                     placeholder="Número de factura"
                                     required
                                     disabled={saving}
@@ -221,7 +228,7 @@ function DespachoNuevo() {
                                 />
                             </div>
                             <div>
-                                <label htmlFor="cliente" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                                <label htmlFor="cliente" className="app-label font-body">
                                     Cliente
                                 </label>
                                 <input
@@ -230,7 +237,7 @@ function DespachoNuevo() {
                                     name="cliente"
                                     value={formData.cliente}
                                     onChange={handleChange}
-                                    className="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                    className="app-input"
                                     placeholder="Nombre del cliente"
                                     disabled={saving}
                                 />
@@ -238,7 +245,7 @@ function DespachoNuevo() {
                         </div>
 
                         <div>
-                            <label htmlFor="status" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                            <label htmlFor="status" className="app-label font-body">
                                 Estado *
                             </label>
                             <select
@@ -246,7 +253,7 @@ function DespachoNuevo() {
                                 name="status"
                                 value={formData.status}
                                 onChange={handleChange}
-                                className="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                className="app-select"
                                 required
                                 disabled={saving}
                             >
@@ -260,7 +267,7 @@ function DespachoNuevo() {
                         {/* Description/Reason Field - Only valid for Pending or Cancelled */}
                         {(formData.status === 'pending' || formData.status === 'cancelled') ? (
                             <div>
-                                <label htmlFor="descripcion" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                                <label htmlFor="descripcion" className="app-label font-body">
                                     {formData.status === 'cancelled' ? 'Motivo de Cancelación *' : 'Descripción (Pendientes) *'}
                                 </label>
                                 <textarea
@@ -269,7 +276,7 @@ function DespachoNuevo() {
                                     value={formData.descripcion}
                                     onChange={handleChange}
                                     rows="4"
-                                    className="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                    className="app-textarea"
                                     placeholder={formData.status === 'cancelled' ? "Indique por qué se cancela..." : "Indique qué falta por entregar..."}
                                     required
                                     disabled={saving}
@@ -279,7 +286,7 @@ function DespachoNuevo() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label htmlFor="direccion" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                                <label htmlFor="direccion" className="app-label font-body">
                                     Dirección (Opcional)
                                 </label>
                                 <input
@@ -288,13 +295,13 @@ function DespachoNuevo() {
                                     name="direccion"
                                     value={formData.direccion}
                                     onChange={handleChange}
-                                    className="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                    className="app-input"
                                     placeholder="Dirección de entrega"
                                     disabled={saving}
                                 />
                             </div>
                             <div>
-                                <label htmlFor="telefono" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                                <label htmlFor="telefono" className="app-label font-body">
                                     Teléfono (Opcional)
                                 </label>
                                 <input
@@ -303,7 +310,7 @@ function DespachoNuevo() {
                                     name="telefono"
                                     value={formData.telefono}
                                     onChange={handleChange}
-                                    className="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                    className="app-input"
                                     placeholder="Teléfono de contacto"
                                     disabled={saving}
                                 />
@@ -312,7 +319,7 @@ function DespachoNuevo() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label htmlFor="fecha" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                                <label htmlFor="fecha" className="app-label font-body">
                                     Fecha *
                                 </label>
                                 <input
@@ -321,13 +328,13 @@ function DespachoNuevo() {
                                     name="fecha"
                                     value={formData.fecha}
                                     onChange={handleChange}
-                                    className="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                    className="app-input"
                                     required
                                     disabled={saving}
                                 />
                             </div>
                             <div>
-                                <label htmlFor="hora" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                                <label htmlFor="hora" className="app-label font-body">
                                     Hora
                                 </label>
                                 <input
@@ -336,18 +343,18 @@ function DespachoNuevo() {
                                     name="hora"
                                     value={formData.hora}
                                     onChange={handleChange}
-                                    className="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                    className="app-input"
                                     disabled={saving}
 
                                 />
                             </div>
                         </div>
 
-                        <div className="flex gap-4">
+                        <div className="flex flex-col gap-4 sm:flex-row">
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="flex-1 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center font-body transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="btn-primary flex-1"
                             >
                                 {saving ? 'Guardando...' : (isEditing ? 'Actualizar' : 'Crear Despacho')}
                             </button>
@@ -355,7 +362,7 @@ function DespachoNuevo() {
                                 type="button"
                                 onClick={() => navigate('/despachos')}
                                 disabled={saving}
-                                className="flex-1 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 border border-gray-300 dark:border-gray-600 focus:ring-4 focus:outline-none focus:ring-gray-300 dark:focus:ring-gray-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center font-body transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="btn-secondary flex-1"
                             >
                                 Cancelar
                             </button>

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Modal from '../ui/Modal';
 import { despachosService } from '../../services/despachosService';
-import { useAuth } from '../../context/AuthContext';
 import { useAlert } from '../../context/AlertContext';
 import CancelReasonModal from './CancelReasonModal';
 
@@ -9,7 +8,6 @@ import CancelReasonModal from './CancelReasonModal';
  * Componente Modal para ver detalles y cambiar estado con Stepper
  */
 function DespachoDetailsModal({ isOpen, onClose, despatchId, onUpdate, initialEditMode = false }) {
-    const { user } = useAuth();
     const { showAlert } = useAlert();
     const [despacho, setDespacho] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -173,57 +171,95 @@ function DespachoDetailsModal({ isOpen, onClose, despatchId, onUpdate, initialEd
     ];
 
     const currentStatus = despacho?.estado;
-
-    console.log(currentStatus);
+    const statusConfig = {
+        in_progress: {
+            label: 'En Progreso',
+            badge: 'border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300',
+            panel: 'border-brand-200 bg-brand-50/70 dark:border-brand-500/20 dark:bg-brand-500/10',
+            icon: 'border-brand-300 bg-brand-500 text-slate-950 dark:border-brand-500',
+            helper: 'El despacho se encuentra en proceso de entrega.'
+        },
+        pending: {
+            label: 'Parcialmente Entregado',
+            badge: 'border-yellow-200 bg-yellow-50 text-yellow-700 dark:border-yellow-500/30 dark:bg-yellow-500/10 dark:text-yellow-300',
+            panel: 'border-yellow-200 bg-yellow-50/80 dark:border-yellow-500/20 dark:bg-yellow-500/10',
+            icon: 'border-yellow-300 bg-yellow-400 text-slate-950 dark:border-yellow-500',
+            helper: 'Aun quedan productos o datos pendientes por entregar.'
+        },
+        completed: {
+            label: 'Completado',
+            badge: 'border-green-200 bg-green-50 text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-300',
+            panel: 'border-green-200 bg-green-50/80 dark:border-green-500/20 dark:bg-green-500/10',
+            icon: 'border-green-300 bg-green-500 text-white dark:border-green-500',
+            helper: 'La entrega fue completada exitosamente.'
+        },
+        cancelled: {
+            label: 'Cancelado',
+            badge: 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300',
+            panel: 'border-red-200 bg-red-50/80 dark:border-red-500/20 dark:bg-red-500/10',
+            icon: 'border-red-300 bg-red-500 text-white dark:border-red-500',
+            helper: 'Este despacho fue cancelado y ya no admite cambios de estado.'
+        }
+    };
+    const currentStatusConfig = statusConfig[currentStatus] || statusConfig.in_progress;
+    const flatPanelClass = 'rounded-2xl border border-app-borderLight bg-slate-50/70 p-5 dark:border-app-borderDark dark:bg-slate-900/80';
+    const flatPanelMutedClass = 'rounded-2xl border border-app-borderLight bg-slate-50/70 p-4 dark:border-app-borderDark dark:bg-slate-900/80';
 
     const renderStepper = () => {
         return (
-            <div className="w-full mb-8 relative">
-                {/* Progress Bar Background */}
-                <div className="absolute left-0 top-[15px] w-full h-[2px] bg-gray-100 dark:bg-gray-700 -z-10" />
+            <div className={`mb-6 ${currentStatus === 'cancelled' ? 'hidden' : ''}`}>
+                <div className={flatPanelMutedClass}>
+                    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                                Estado del despacho
+                            </p>
+                            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                Selecciona un estado para reflejar el avance de la entrega.
+                            </p>
+                        </div>
+                        {updating && (
+                            <span className="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-500/20 dark:bg-brand-500/10 dark:text-brand-300">
+                                Actualizando...
+                            </span>
+                        )}
+                    </div>
 
-                <div className={`flex justify-between w-full ${currentStatus === 'cancelled' ? 'hidden' : ''}`} 
-                  
-                >
-                    {steps.map((step, index) => {
-                        const isActive = currentStatus === step.id;
-                        // Determine if this step is "passed" or "active" based on approximate logic if it were linear, 
-                        // but since status can jump, we usually just highlight the current one.
-                        // For a linear feel, we can check index.
-                        // Let's stick to "Active is highlighted, others are gray".
+                    <div className="flex flex-wrap gap-2">
+                        {steps.map((step) => {
+                            const isActive = currentStatus === step.id;
+                            const stepConfig = statusConfig[step.id];
 
-                        let dotClass = "bg-white border-2 border-gray-300 text-transparent";
-                        let labelClass = "text-gray-400 font-normal";
+                            return (
+                                <button
+                                    key={step.id}
+                                    onClick={() => !isEditing && handleStatusChange(step.id)}
+                                    disabled={updating || isEditing}
+                                    className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 focus:outline-none ${
+                                        isActive
+                                            ? `${stepConfig.panel} text-slate-900 dark:text-white`
+                                            : 'border-app-borderLight bg-white/90 text-slate-600 hover:border-brand-300 hover:text-slate-900 dark:border-app-borderDark dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-brand-500/40 dark:hover:text-white'
+                                    } ${isEditing ? 'cursor-not-allowed opacity-60' : ''}`}
+                                >
+                                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] transition-all ${
+                                        isActive
+                                            ? stepConfig.icon
+                                            : 'border-app-borderLight bg-white text-slate-400 dark:border-app-borderDark dark:bg-slate-900 dark:text-slate-500'
+                                    }`}>
+                                        {isActive ? (
+                                            <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        ) : (
+                                            <div className="h-2 w-2 rounded-full bg-current"></div>
+                                        )}
+                                    </span>
+                                    <span>{step.label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
 
-                        // Active State Styling
-                        if (isActive) {
-                            if (step.color === 'blue') dotClass = "bg-blue-600 border-blue-600 text-white shadow-md ring-4 ring-blue-50 dark:ring-blue-900";
-                            if (step.color === 'yellow') dotClass = "bg-yellow-500 border-yellow-500 text-white shadow-md ring-4 ring-yellow-50 dark:ring-yellow-900";
-                            if (step.color === 'green') dotClass = "bg-emerald-500 border-emerald-500 text-white shadow-md ring-4 ring-emerald-50 dark:ring-emerald-900";
-
-                            labelClass = "text-gray-900 dark:text-white font-semibold";
-                        }
-
-                        return (
-                            <button
-                                key={step.id}
-                                onClick={() => !isEditing && handleStatusChange(step.id)} // Disable status change while editing form
-                                disabled={updating || isEditing}
-                                className={`group flex flex-col items-center focus:outline-none transition-all duration-200 ${isEditing ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
-                            >
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${dotClass} z-10`}>
-                                    {isActive && (
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    )}
-                                </div>
-                                <span className={`mt-3 text-xs tracking-wide transition-colors ${labelClass}`}>
-                                    {step.label}
-                                </span>
-                            </button>
-                        );
-                    })}
                 </div>
             </div>
         );
@@ -233,227 +269,248 @@ function DespachoDetailsModal({ isOpen, onClose, despatchId, onUpdate, initialEd
     if (!isOpen) return null;
 
     // Standard Header for Consistency
-    const modalTitle = despacho ? (isEditing ? 'Editar Despacho' : `${despacho.nombre}`) : 'Cargando...';
+    const modalTitle = despacho ? (isEditing ? 'Editar despacho' : 'Detalle del despacho') : 'Cargando...';
 
     return (
-        <Modal
-            isOpen={isOpen}
-            onClose={onClose}
-            title={modalTitle}
-        >
-            {loading ? (
-                <div className="flex justify-center items-center py-12">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                </div>
-            ) : despacho ? (
-                <div className="font-body"> {/* Enforce font-body wrapper */}
-
-                    {/* Header Actions */}
-                    <div className="flex justify-between items-start mb-6 -mt-2">
-                        <div className="text-sm text-gray-500 dark:text-gray-400">
-                            {!isEditing ? (
-                                <span className="font-medium text-gray-700 dark:text-gray-300 text-lg">
-                                    ID Factura: {despacho.idFactura}
-                                </span>
-                            ) : (
-                                <span className="text-blue-600 font-semibold">Modo Edición</span>
-                            )}
-                        </div>
-
-                        {/* {user?.role === 'supervisor' && !isEditing && (
-                            <button
-                                onClick={() => setIsEditing(true)}
-                                className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors flex items-center bg-blue-50 px-3 py-1.5 rounded-full"
-                            >
-                                <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                Editar
-                            </button>
-                        )} */}
-
-                        {isEditing && (
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => setIsEditing(false)}
-                                    className="text-xs font-medium text-gray-500 hover:text-gray-700 px-3 py-1.5 rounded-full border border-gray-200"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    onClick={handleSaveEdit}
-                                    disabled={updating}
-                                    className="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-full"
-                                >
-                                    {updating ? 'Guardando...' : 'Guardar'}
-                                </button>
-                            </div>
-                        )}
+        <>
+            <Modal
+                isOpen={isOpen}
+                onClose={onClose}
+                title={modalTitle}
+                panelClassName="bg-gradient-to-br from-app-bgLight via-white to-brand-50/70 dark:from-slate-950 dark:via-slate-950 dark:to-brand-950/30"
+            >
+                {loading ? (
+                    <div className="flex justify-center items-center py-12">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                     </div>
+                ) : despacho ? (
+                    <div className="space-y-6 font-body">
+                        <div className={flatPanelClass}>
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                <div className="space-y-3">
+                                    <span className="inline-flex w-fit items-center rounded-full border border-app-borderLight bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:border-app-borderDark dark:bg-slate-900 dark:text-slate-400">
+                                        ID Factura: {despacho.idFactura || 'Sin asignar'}
+                                    </span>
+                                    <div>
+                                        <h4 className="text-lg font-semibold text-slate-900 dark:text-white">
+                                            {despacho.nombre || 'Despacho sin nombre'}
+                                        </h4>
+                                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                                            Resumen del despacho
+                                        </p>
+                                        <p className="mt-1 text-base text-slate-700 dark:text-slate-300">
+                                            {currentStatusConfig.helper}
+                                        </p>
+                                    </div>
+                                </div>
 
-                    {isEditing ? (
-                        // EDIT FORM MODE
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Cliente</label>
-                                    <input
-                                        name="nombre"
-                                        value={editForm.nombre}
-                                        onChange={handleEditChange}
-                                        className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 rounded-lg p-2 text-sm"
-                                    />
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className={`status-badge ${currentStatusConfig.badge}`}>
+                                        {currentStatusConfig.label}
+                                    </span>
+                                    {isEditing && (
+                                        <span className="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-500/20 dark:bg-brand-500/10 dark:text-brand-300">
+                                            Modo edición
+                                        </span>
+                                    )}
                                 </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">ID Factura</label>
-                                    <input
-                                        name="idFactura"
-                                        value={editForm.idFactura}
-                                        onChange={handleEditChange}
-                                        className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 rounded-lg p-2 text-sm"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Fecha</label>
-                                    <input
-                                        name="fecha"
-                                        type="date"
-                                        value={editForm.fecha}
-                                        onChange={handleEditChange}
-                                        className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 rounded-lg p-2 text-sm"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Teléfono</label>
-                                    <input
-                                        name="telefono"
-                                        value={editForm.telefono}
-                                        onChange={handleEditChange}
-                                        className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 rounded-lg p-2 text-sm"
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Dirección</label>
-                                <input
-                                    name="direccion"
-                                    value={editForm.direccion}
-                                    onChange={handleEditChange}
-                                    className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 rounded-lg p-2 text-sm"
-                                />
                             </div>
                         </div>
-                    ) : (
-                        // VIEW MODE
-                        <>
-                            {/* Stepper Section */}
-                            <div className={`py-2 px-1 ${currentStatus === 'cancelled' ? 'hidden' : ''}`}>
-                                {renderStepper()}
-                            </div>
 
-                            {/* Content Grid */}
-                            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-                                {/* Left Column: Details */}
-                                <div className="space-y-6">
-                                    <div>
-                                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Fecha de Entrega</h4>
-                                        <p className="text-sm font-medium text-gray-900 dark:text-white">
-                                            {new Date(despacho.fecha).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                        {isEditing ? (
+                            <div className="space-y-5">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    <div className={flatPanelClass}>
+                                        <label className="app-label">Cliente</label>
+                                        <input
+                                            name="nombre"
+                                            value={editForm.nombre}
+                                            onChange={handleEditChange}
+                                            className="app-input"
+                                        />
+                                    </div>
+                                    <div className={flatPanelClass}>
+                                        <label className="app-label">ID Factura</label>
+                                        <input
+                                            name="idFactura"
+                                            value={editForm.idFactura}
+                                            onChange={handleEditChange}
+                                            className="app-input"
+                                        />
+                                    </div>
+                                    <div className={flatPanelClass}>
+                                        <label className="app-label">Fecha</label>
+                                        <input
+                                            name="fecha"
+                                            type="date"
+                                            value={editForm.fecha}
+                                            onChange={handleEditChange}
+                                            className="app-input"
+                                        />
+                                    </div>
+                                    <div className={flatPanelClass}>
+                                        <label className="app-label">Teléfono</label>
+                                        <input
+                                            name="telefono"
+                                            value={editForm.telefono}
+                                            onChange={handleEditChange}
+                                            className="app-input"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className={flatPanelClass}>
+                                    <label className="app-label">Dirección</label>
+                                    <input
+                                        name="direccion"
+                                        value={editForm.direccion}
+                                        onChange={handleEditChange}
+                                        className="app-input"
+                                    />
+                                </div>
+
+                                <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
+                                    <button
+                                        onClick={() => setIsEditing(false)}
+                                        className="btn-secondary"
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        onClick={handleSaveEdit}
+                                        disabled={updating}
+                                        className="btn-primary"
+                                    >
+                                        {updating ? 'Guardando...' : 'Guardar cambios'}
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                                {renderStepper()}
+
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                    <div className={flatPanelClass}>
+                                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                                            Fecha de Entrega
+                                        </p>
+                                        <p className="mt-3 text-sm font-medium leading-relaxed text-slate-900 dark:text-white">
+                                            {new Date(despacho.fecha).toLocaleDateString('es-ES', {
+                                                weekday: 'long',
+                                                year: 'numeric',
+                                                month: 'long',
+                                                day: 'numeric'
+                                            })}
                                         </p>
                                     </div>
 
-                                    <div>
-                                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Dirección</h4>
-                                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                                    <div className={flatPanelClass}>
+                                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                                            Dirección
+                                        </p>
+                                        <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                                             {despacho.direccion || 'Sin dirección registrada'}
                                         </p>
                                     </div>
 
-                                    <div>
-                                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Contacto</h4>
-                                        <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                    <div className={flatPanelClass}>
+                                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                                            Contacto
+                                        </p>
+                                        <p className="mt-3 text-sm font-medium text-slate-900 dark:text-white">
                                             {despacho.telefono || 'Sin teléfono'}
                                         </p>
                                     </div>
                                 </div>
 
-                                {/* Right Column: Notes & Actions */}
-                                <div className={`${currentStatus === 'cancelled' ? '' : 'space-y-6'}`}>
-                                    <div className={`${currentStatus === 'cancelled' ? 'hidden' : ''}`}>
-                                        <div className="flex justify-between items-center mb-2">
-                                            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Notas de Entrega</h4>
+                                {currentStatus === 'cancelled' ? (
+                                    <div className={`rounded-2xl border p-5 ${currentStatusConfig.panel}`}>
+                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                            <div>
+                                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                                                    Estado actual
+                                                </p>
+                                                <div className="mt-3 flex flex-wrap items-center gap-2">
+                                                    <span className={`status-badge ${currentStatusConfig.badge}`}>
+                                                        Despacho Cancelado
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {despacho.motivoCancelacion && (
+                                            <div className="mt-5 rounded-2xl border border-red-100 bg-white/75 p-4 dark:border-red-500/10 dark:bg-slate-950/30">
+                                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                                                    Motivo de Cancelación
+                                                </p>
+                                                <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                                                    {despacho.motivoCancelacion}
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className={flatPanelClass}>
+                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                            <div>
+                                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                                                    Notas de Entrega
+                                                </p>
+                                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                                    {currentStatus === 'pending'
+                                                        ? 'Describe lo que falta por entregar para mantener el historial claro.'
+                                                        : 'Espacio para observaciones adicionales del despacho.'}
+                                                </p>
+                                            </div>
+
                                             {currentStatus === 'pending' && description !== despacho.descripcion && (
                                                 <button
                                                     onClick={() => handleStatusChange('pending')}
-                                                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+                                                    className="btn-secondary px-4 py-2"
                                                 >
-                                                    Guardar Cambios
+                                                    Guardar notas
                                                 </button>
                                             )}
                                         </div>
+
                                         <textarea
                                             rows="4"
                                             value={description}
                                             onChange={(e) => setDescription(e.target.value)}
                                             placeholder={currentStatus === 'pending' ? "Especifique qué falta por entregar..." : "Sin notas adicionales."}
-                                            className="w-full bg-gray-50 dark:bg-gray-800/50 border-0 rounded-xl p-3 text-sm text-gray-700 dark:text-gray-200 focus:ring-2 focus:ring-blue-100 transition-all resize-none placeholder-gray-400"
+                                            className="app-textarea mt-4"
                                             disabled={currentStatus === 'completed'}
                                         />
+
                                         {currentStatus === 'pending' && (
-                                            <p className="mt-2 text-xs text-yellow-600 dark:text-yellow-500 flex items-center">
-                                                <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                Requerido para entrega parcial
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div className={`pt-2 ${currentStatus === 'cancelled' ? '' : 'border-t border-gray-100 dark:border-gray-800'}`}>
-                                        {currentStatus === 'cancelled' ? (
-                                            <div className="space-y-2">
-                                                <span className="inline-flex items-center text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-full">
-                                                    <div className="w-1.5 h-1.5 bg-red-500 rounded-full mr-2"></div>
-                                                    Despacho Cancelado
-                                                </span>
-                                                {despacho.motivoCancelacion && (
-                                                    <div className="mt-2">
-                                                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Motivo de Cancelación</h4>
-                                                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed bg-gray-50 dark:bg-gray-800/50 rounded-lg p-2">
-                                                            {despacho.motivoCancelacion}
-                                                        </p>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        ) : (
-                                            <div className="flex justify-end">
-                                                <button
-                                                    onClick={() => handleStatusChange('cancelled')}
-                                                    className="text-xs font-medium text-gray-400 hover:text-red-600 transition-colors flex items-center"
-                                                >
-                                                    <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                    </svg>
-                                                    Cancelar Despacho
-                                                </button>
+                                            <div className="mt-3 rounded-xl border border-yellow-200 bg-yellow-50/80 px-3 py-2 text-xs text-yellow-700 dark:border-yellow-500/20 dark:bg-yellow-500/10 dark:text-yellow-300">
+                                                Este campo es importante para documentar entregas parciales.
                                             </div>
                                         )}
-                                    </div>
-                                </div>
-                            </div>
-                        </>
-                    )}
-                </div>
-            ) : (
-                <div className="text-center text-red-500 py-8">No se pudo cargar la información</div>
-            )}
 
+                                        <div className="mt-5 flex justify-end">
+                                            <button
+                                                onClick={() => handleStatusChange('cancelled')}
+                                                className="btn-danger"
+                                            >
+                                                Cancelar Despacho
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </div>
+                ) : (
+                    <div className="text-center text-red-500 py-8">No se pudo cargar la información</div>
+                )}
+            </Modal>
             <CancelReasonModal
                 isOpen={showCancelModal}
                 onClose={() => setShowCancelModal(false)}
                 onConfirm={handleCancelConfirm}
             />
-        </Modal>
+        </>
     );
 }
 

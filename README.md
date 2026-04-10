@@ -1,6 +1,6 @@
-# Vencedora Despachos - Electron App
+# Inversiones Puengar - App de Despachos
 
-Aplicación de escritorio para gestión de despachos construida con Electron, React y SQLite.
+Aplicación de escritorio de Inversiones Puengar para la gestión de despachos, construida con Electron, React y SQLite.
 
 ## 🚀 Tecnologías
 
@@ -172,8 +172,8 @@ Elimina `electron/server/db/vencedora-despachos.db` y reinicia la aplicación pa
 
 ## 📄 Licencia
 
-Privado - Vencedora Despachos
+Privado - Inversiones Puengar
 
 ## 👥 Equipo
 
-Desarrollado para Vencedora Despachos
+Desarrollado para Inversiones Puengar

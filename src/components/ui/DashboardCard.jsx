@@ -11,23 +11,23 @@ import { Link } from 'react-router-dom';
  * @param {React.ReactNode} props.icon - Icono opcional
  */
 function DashboardCard({ title, description, linkTo, linkText = 'Ver', icon, onClick }) {
-    const cardClasses = "block h-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow p-6 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all hover:shadow-lg cursor-pointer group";
+    const cardClasses = 'app-card app-card-hover block h-full cursor-pointer p-6 group';
 
     const content = (
         <>
             {icon && (
-                <div className="mb-4 text-blue-600 dark:text-blue-500 group-hover:scale-105 transition-transform duration-200">
+                <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 text-brand-600 transition-transform duration-200 group-hover:scale-105 dark:border-brand-500/20 dark:bg-brand-500/10 dark:text-brand-400">
                     {icon}
                 </div>
             )}
-            <h3 className="text-xl font-title font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <h3 className="mb-2 text-xl font-title font-semibold text-slate-900 transition-colors group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
                 {title}
             </h3>
-            <p className="text-gray-600 dark:text-gray-400 font-body mb-4">
+            <p className="mb-4 font-body text-slate-600 dark:text-slate-400">
                 {description}
             </p>
             <span
-                className="inline-flex items-center text-blue-600 dark:text-blue-500 font-body transition-colors"
+                className="inline-flex items-center font-body text-brand-600 transition-colors dark:text-brand-400"
             >
                 {linkText}
                 <svg

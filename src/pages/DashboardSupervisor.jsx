@@ -38,69 +38,76 @@ function DashboardSupervisor() {
         }
     };
 
+    const metrics = [
+        {
+            title: 'Total Despachos',
+            value: stats.total,
+            linkTo: '/despachos',
+            iconClasses: 'border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/20 dark:bg-brand-500/10 dark:text-brand-300',
+            icon: (
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+            )
+        },
+        {
+            title: 'En Progreso',
+            value: stats.in_progress,
+            linkTo: '/despachos?estado=in_progress',
+            iconClasses: 'border-purple-200 bg-purple-50 text-purple-600 dark:border-purple-500/20 dark:bg-purple-500/10 dark:text-purple-300',
+            icon: (
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            )
+        },
+        {
+            title: 'Parcialmente Entregado',
+            value: stats.pending,
+            linkTo: '/despachos?estado=pending',
+            iconClasses: 'border-yellow-200 bg-yellow-50 text-yellow-600 dark:border-yellow-500/20 dark:bg-yellow-500/10 dark:text-yellow-300',
+            icon: (
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            )
+        },
+        {
+            title: 'Completados',
+            value: stats.completed,
+            linkTo: '/despachos?estado=completed',
+            iconClasses: 'border-green-200 bg-green-50 text-green-600 dark:border-green-500/20 dark:bg-green-500/10 dark:text-green-300',
+            icon: (
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                </svg>
+            )
+        }
+    ];
+
     return (
-        <Layout title="Vencedora Despachos">
-            <h2 className="text-3xl font-title font-bold text-gray-900 dark:text-white mb-6">
-                Dashboard Supervisor
-            </h2>
+        <Layout title="Inversiones Puengar">
+            <div className="mb-8">
+                <h2 className="page-title">
+                    Dashboard Supervisor
+                </h2>
+                <p className="page-subtitle">
+                    Visualiza el estado operativo general y accede a los principales módulos del sistema.
+                </p>
+            </div>
 
-            {/* Metrics Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <Link to="/despachos" className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow cursor-pointer block">
-                    <div className="flex items-center">
-                        <div className="p-3 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                            </svg>
+                {metrics.map((metric) => (
+                    <Link key={metric.title} to={metric.linkTo} className="metric-card">
+                        <div className={`metric-icon ${metric.iconClasses}`}>
+                            {metric.icon}
                         </div>
-                        <div className="ml-4">
-                            <p className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Total Despachos</p>
-                            <p className="text-lg font-semibold text-gray-700 dark:text-gray-200">{stats.total}</p>
+                        <div>
+                            <p className="mb-1 text-sm font-medium text-slate-600 dark:text-slate-400">{metric.title}</p>
+                            <p className="text-2xl font-title font-semibold text-slate-900 dark:text-white">{metric.value}</p>
                         </div>
-                    </div>
-                </Link>
-
-                <Link to="/despachos?estado=in_progress" className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow cursor-pointer block">
-                    <div className="flex items-center">
-                        <div className="p-3 rounded-full bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-300">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">En Progreso</p>
-                            <p className="text-lg font-semibold text-gray-700 dark:text-gray-200">{stats.in_progress}</p>
-                        </div>
-                    </div>
-                </Link>
-
-                <Link to="/despachos?estado=pending" className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow cursor-pointer block">
-                    <div className="flex items-center">
-                        <div className="p-3 rounded-full bg-yellow-100 text-yellow-600 dark:bg-yellow-900 dark:text-yellow-300">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Parcialmente Entregado</p>
-                            <p className="text-lg font-semibold text-gray-700 dark:text-gray-200">{stats.pending}</p>
-                        </div>
-                    </div>
-                </Link>
-
-                <Link to="/despachos?estado=completed" className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow cursor-pointer block">
-                    <div className="flex items-center">
-                        <div className="p-3 rounded-full bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-300">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Completados</p>
-                            <p className="text-lg font-semibold text-gray-700 dark:text-gray-200">{stats.completed}</p>
-                        </div>
-                    </div>
-                </Link>
+                    </Link>
+                ))}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

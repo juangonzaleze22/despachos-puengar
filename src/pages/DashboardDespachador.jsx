@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import DashboardCard from '../components/ui/DashboardCard';
@@ -7,12 +7,19 @@ import DespachoDetailsModal from '../components/despachos/DespachoDetailsModal';
 import Alert from '../components/ui/Alert';
 import { despachosService } from '../services/despachosService';
 
+const SCAN_DEBOUNCE_MS = 700;
+const SCAN_COOLDOWN_MS = 2000;
+
 function DashboardDespachador() {
     const [searchId, setSearchId] = useState('');
     const [showModal, setShowModal] = useState(false);
     const [selectedDespachoId, setSelectedDespachoId] = useState(null); // We now pass ID to the smart modal
     const [loadingSearch, setLoadingSearch] = useState(false);
     const [alert, setAlert] = useState(null);
+    const lastProcessedScanRef = useRef({
+        value: '',
+        timestamp: 0
+    });
 
     const navigate = useNavigate();
 
@@ -22,24 +29,39 @@ function DashboardDespachador() {
             if (searchId.trim()) {
                 performSearch(searchId);
             }
-        }, 500); // 500ms debounce
+        }, SCAN_DEBOUNCE_MS);
 
         return () => clearTimeout(timeoutId);
     }, [searchId]);
 
     const performSearch = async (query) => {
-        if (!query.trim()) return;
+        const normalizedQuery = query.trim();
+        if (!normalizedQuery) return;
+
+        const now = Date.now();
+        const isDuplicateScan =
+            lastProcessedScanRef.current.value === normalizedQuery &&
+            now - lastProcessedScanRef.current.timestamp < SCAN_COOLDOWN_MS;
+
+        if (isDuplicateScan || loadingSearch) {
+            return;
+        }
+
+        lastProcessedScanRef.current = {
+            value: normalizedQuery,
+            timestamp: now
+        };
 
         setLoadingSearch(true);
         setAlert(null); // Clear previous alerts
 
         try {
             // Use search endpoint which checks idFactura
-            const result = await despachosService.search({ q: query });
+            const result = await despachosService.search({ q: normalizedQuery });
 
             if (result.success && result.data && result.data.length > 0) {
                 // Find exact match for idFactura if possible, otherwise take the first one
-                const exactMatch = result.data.find(d => d.idFactura.toString().toLowerCase() === query.toLowerCase());
+                const exactMatch = result.data.find(d => d.idFactura.toString().toLowerCase() === normalizedQuery.toLowerCase());
                 const match = exactMatch || result.data[0];
 
                 setSelectedDespachoId(match.id);
@@ -53,7 +75,7 @@ function DashboardDespachador() {
                 // Let's set alert only if we are sure.
                 setAlert({
                     type: 'error',
-                    message: `No se encontró despacho con Factura: ${query}`
+                    message: `No se encontró despacho con Factura: ${normalizedQuery}`
                 });
             }
         } catch (error) {
@@ -72,6 +94,12 @@ function DashboardDespachador() {
         performSearch(searchId);
     };
 
+    const handleSearchInputKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+        }
+    };
+
     const handleCloseModal = () => {
         setShowModal(false);
         setSelectedDespachoId(null);
@@ -79,20 +107,24 @@ function DashboardDespachador() {
     };
 
     return (
-        <Layout title="Vencedora Despachos">
-            <h2 className="text-3xl font-title font-bold text-gray-900 dark:text-white mb-6">
-                Dashboard Despachador
-            </h2>
+        <Layout title="Inversiones Puengar">
+            <div className="mb-8">
+                <h2 className="page-title">
+                    Dashboard Despachador
+                </h2>
+                <p className="page-subtitle">
+                    Busca despachos por factura y accede rápidamente a las acciones principales del operativo diario.
+                </p>
+            </div>
 
             {alert && (
                 <Alert type={alert.type} message={alert.message} onDismiss={() => setAlert(null)} />
             )}
 
-            {/* Search Section */}
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-8">
-                <form onSubmit={handleManualSearch} className="flex gap-4 items-end">
+            <div className="app-panel mb-8 p-6 sm:p-8">
+                <form onSubmit={handleManualSearch} className="flex flex-col gap-4 lg:flex-row lg:items-end">
                     <div className="flex-1">
-                        <label htmlFor="searchId" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300 font-body">
+                        <label htmlFor="searchId" className="app-label font-body">
                             Escanear Código / ID Factura
                         </label>
                         <input
@@ -100,22 +132,22 @@ function DashboardDespachador() {
                             id="searchId"
                             value={searchId}
                             onChange={(e) => setSearchId(e.target.value)}
+                            onKeyDown={handleSearchInputKeyDown}
                             placeholder="Escanee o ingrese ID Factura..."
-                            className="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                            className="app-input"
                             autoFocus // Auto-focus for scanner
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={loadingSearch}
-                        className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center font-body transition-colors disabled:opacity-50"
+                        className="btn-primary min-w-[140px]"
                     >
                         {loadingSearch ? 'Buscando...' : 'Buscar'}
                     </button>
                 </form>
             </div>
 
-            {/* Reuse the smart Modal component */}
             <DespachoDetailsModal
                 isOpen={showModal}
                 onClose={handleCloseModal}

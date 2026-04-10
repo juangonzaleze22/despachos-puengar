@@ -1,5 +1,5 @@
 /**
- * Service Worker para Vencedora Despachos
+ * Service Worker para Inversiones Puengar
  * Maneja caché offline y sincronización de datos
  */
 
@@ -187,7 +187,7 @@ self.addEventListener('push', (event) => {
     console.log('[Service Worker] Push notification recibida');
     
     const data = event.data ? event.data.json() : {};
-    const title = data.title || 'Vencedora Despachos';
+    const title = data.title || 'Inversiones Puengar';
     const options = {
         body: data.body || 'Tienes una nueva notificación',
         icon: '/icon-192x192.png',

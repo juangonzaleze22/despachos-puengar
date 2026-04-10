@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import Alert from '../components/ui/Alert';
+import Modal from '../components/ui/Modal';
 import { despachosService } from '../services/despachosService';
 import DespachosTable from '../components/despachos/DespachosTable';
 import DespachoDetailsModal from '../components/despachos/DespachoDetailsModal';
@@ -23,6 +24,10 @@ function DespachosTodos() {
     // Modal state
     const [selectedDespatchId, setSelectedDespatchId] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [deleteModal, setDeleteModal] = useState({
+        isOpen: false,
+        id: null
+    });
 
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
@@ -110,14 +115,32 @@ function DespachosTodos() {
         navigate(`/despachos/editar/${id}`);
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm('¿Estás seguro de que deseas eliminar este despacho?')) {
-            return;
-        }
+    const handleDeleteRequest = (id) => {
+        setDeleteModal({
+            isOpen: true,
+            id
+        });
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (!deleteModal.id) return;
 
         try {
-            const result = await despachosService.delete(id);
-            loadDespachos();
+            const result = await despachosService.delete(deleteModal.id);
+
+            if (result.success) {
+                setDeleteModal({ isOpen: false, id: null });
+                setAlert({
+                    type: 'success',
+                    message: 'Despacho eliminado correctamente'
+                });
+                loadDespachos();
+            } else {
+                setAlert({
+                    type: 'error',
+                    message: result.error || 'Error al eliminar despacho'
+                });
+            }
         } catch (error) {
             console.error('Error al eliminar despacho:', error);
             setAlert({
@@ -125,21 +148,38 @@ function DespachosTodos() {
                 message: 'Error al eliminar despacho'
             });
         }
-    }
+    };
+
+    const handleDeleteCancel = () => {
+        setDeleteModal({ isOpen: false, id: null });
+    };
 
     const handleModalUpdate = () => {
         loadDespachos(); // Reload data when modal updates status
     };
 
+    const filterOptions = [
+        { value: 'all', label: `Todos (${despachos.length})` },
+        { value: 'pending', label: `Parcialmente Entregado (${despachos.filter(d => d.estado === 'pending').length})` },
+        { value: 'in_progress', label: `En Progreso (${despachos.filter(d => d.estado === 'in_progress').length})` },
+        { value: 'completed', label: `Completados (${despachos.filter(d => d.estado === 'completed').length})` },
+        { value: 'cancelled', label: `Cancelados (${despachos.filter(d => d.estado === 'cancelled').length})` }
+    ];
+
     return (
-        <Layout title="Vencedora Despachos">
-            <div className="mb-6 flex justify-between items-center">
-                <h2 className="text-3xl font-title font-bold text-gray-900 dark:text-white">
-                    Todos los Despachos
-                </h2>
+        <Layout title="Inversiones Puengar">
+            <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <h2 className="page-title">
+                        Todos los Despachos
+                    </h2>
+                    <p className="page-subtitle">
+                        Filtra, consulta y gestiona los despachos registrados en la operación.
+                    </p>
+                </div>
                 <Link
                     to="/despachos/nuevo"
-                    className="inline-flex items-center px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-medium rounded-lg text-sm transition-colors"
+                    className="btn-primary"
                 >
                     <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
@@ -148,87 +188,48 @@ function DespachosTodos() {
                 </Link>
             </div>
 
-            {/* Filtros */}
-            <div className="mb-6 space-y-4">
-                {/* Search Inputs */}
+            <div className="app-panel mb-6 space-y-5 p-6 sm:p-8">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div className="col-span-1 md:col-span-2">
-                        <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Buscar</label>
+                        <label className="app-label">Buscar</label>
                         <input
                             type="text"
                             placeholder="Buscar por Cliente, ID Factura..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                            className="app-input"
                         />
                     </div>
                     <div>
-                        <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Desde</label>
+                        <label className="app-label">Desde</label>
                         <input
                             type="date"
                             value={startDate}
                             onChange={(e) => setStartDate(e.target.value)}
-                            className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                            className="app-input"
                         />
                     </div>
                     <div>
-                        <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Hasta</label>
+                        <label className="app-label">Hasta</label>
                         <input
                             type="date"
                             value={endDate}
                             onChange={(e) => setEndDate(e.target.value)}
-                            className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                            className="app-input"
                         />
                     </div>
                 </div>
 
-                {/* Status Tabs */}
                 <div className="flex gap-2 flex-wrap">
-                    <button
-                        onClick={() => setFilter('all')}
-                        className={`px-4 py-2 rounded-lg font-body text-sm transition-colors ${filter === 'all'
-                            ? 'bg-blue-700 text-white'
-                            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                            }`}
-                    >
-                        Todos ({despachos.length})
-                    </button>
-                    <button
-                        onClick={() => setFilter('pending')}
-                        className={`px-4 py-2 rounded-lg font-body text-sm transition-colors ${filter === 'pending'
-                            ? 'bg-blue-700 text-white'
-                            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                            }`}
-                    >
-                        Parcialmente Entregado ({despachos.filter(d => d.estado === 'pending').length})
-                    </button>
-                    <button
-                        onClick={() => setFilter('in_progress')}
-                        className={`px-4 py-2 rounded-lg font-body text-sm transition-colors ${filter === 'in_progress'
-                            ? 'bg-blue-700 text-white'
-                            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                            }`}
-                    >
-                        En Progreso ({despachos.filter(d => d.estado === 'in_progress').length})
-                    </button>
-                    <button
-                        onClick={() => setFilter('completed')}
-                        className={`px-4 py-2 rounded-lg font-body text-sm transition-colors ${filter === 'completed'
-                            ? 'bg-blue-700 text-white'
-                            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                            }`}
-                    >
-                        Completados ({despachos.filter(d => d.estado === 'completed').length})
-                    </button>
-                    <button
-                        onClick={() => setFilter('cancelled')}
-                        className={`px-4 py-2 rounded-lg font-body text-sm transition-colors ${filter === 'cancelled'
-                            ? 'bg-blue-700 text-white'
-                            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                            }`}
-                    >
-                        Cancelados ({despachos.filter(d => d.estado === 'cancelled').length})
-                    </button>
+                    {filterOptions.map((option) => (
+                        <button
+                            key={option.value}
+                            onClick={() => setFilter(option.value)}
+                            className={`filter-chip ${filter === option.value ? 'filter-chip-active' : ''}`}
+                        >
+                            {option.label}
+                        </button>
+                    ))}
                 </div>
             </div>
 
@@ -241,10 +242,10 @@ function DespachosTodos() {
             )}
 
             {loading ? (
-                <div className="text-center py-12">
+                <div className="app-panel py-12 text-center">
                     <div role="status">
                         <svg
-                            className="inline w-12 h-12 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+                            className="inline w-12 h-12 animate-spin fill-brand-500 text-brand-100 dark:text-slate-700"
                             viewBox="0 0 100 101"
                             fill="none"
                         >
@@ -259,17 +260,17 @@ function DespachosTodos() {
                         </svg>
                         <span className="sr-only">Cargando...</span>
                     </div>
-                    <p className="mt-4 text-gray-600 dark:text-gray-400 font-body">Cargando despachos...</p>
+                    <p className="mt-4 font-body text-slate-600 dark:text-slate-400">Cargando despachos...</p>
                 </div>
             ) : filteredDespachos.length === 0 ? (
-                <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                    <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="app-panel py-12 text-center">
+                    <svg className="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white font-title">
+                    <h3 className="mt-2 text-sm font-medium text-slate-900 dark:text-white font-title">
                         No hay despachos {filter !== 'all' || searchTerm || startDate || endDate ? 'con este filtro' : ''}
                     </h3>
-                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-body">
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 font-body">
                         {filter !== 'all' || searchTerm || startDate || endDate ? 'Intenta con otro filtro.' : 'Comienza creando un nuevo despacho.'}
                     </p>
                 </div>
@@ -281,7 +282,7 @@ function DespachosTodos() {
                     onPageChange={paginate}
                     onView={handleViewDetails}
                     onEdit={handleEdit}
-                    onDelete={handleDelete}
+                    onDelete={handleDeleteRequest}
                 />
             )}
 
@@ -291,6 +292,35 @@ function DespachosTodos() {
                 despatchId={selectedDespatchId}
                 onUpdate={handleModalUpdate}
             />
+
+            <Modal
+                isOpen={deleteModal.isOpen}
+                onClose={handleDeleteCancel}
+                title="Confirmar eliminación"
+            >
+                <div className="space-y-6">
+                    <p className="font-body text-base text-slate-700 dark:text-slate-300">
+                        ¿Estás seguro de que deseas eliminar este despacho? Esta acción no se puede deshacer.
+                    </p>
+
+                    <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                        <button
+                            type="button"
+                            onClick={handleDeleteCancel}
+                            className="btn-secondary"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleDeleteConfirm}
+                            className="btn-base bg-red-600 text-white shadow-lg shadow-red-500/20 hover:bg-red-700 focus:ring-red-200 dark:focus:ring-red-500/20"
+                        >
+                            Eliminar despacho
+                        </button>
+                    </div>
+                </div>
+            </Modal>
         </Layout>
     );
 }

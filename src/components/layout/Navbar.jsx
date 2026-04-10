@@ -8,7 +8,7 @@ import ThemeToggle from '../ui/ThemeToggle';
  * @param {Object} props
  * @param {string} props.title - Título a mostrar en la navbar
  */
-function Navbar({ title = 'Vencedora Despachos' }) {
+function Navbar({ title = 'Inversiones Puengar' }) {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
 
@@ -21,31 +21,14 @@ function Navbar({ title = 'Vencedora Despachos' }) {
         navigate('/');
     };
 
-    const getRoleBadge = () => {
-        if (!user) return null;
-
-        const roleConfig = {
-            supervisor: { label: 'Supervisor', color: 'bg-purple-700' },
-            despachador: { label: 'Despachador', color: 'bg-blue-700' }
-        };
-
-        const config = roleConfig[user.role] || { label: user.role, color: 'bg-gray-700' };
-
-        return (
-            { /* <span className={`ml-2 px-3 py-1 text-xs font-medium ${config.color} text-white rounded-full`}>
-                {config.label}
-            </span> */}
-        );
-    };
-
     return (
-        <nav className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between h-16">
-                    <div className="flex items-center space-x-3">
+        <nav className="border-b border-app-borderLight bg-white/85 backdrop-blur-xl dark:border-app-borderDark dark:bg-slate-950/70">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="flex min-h-[72px] items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
                         <button
                             onClick={() => navigate(-1)}
-                            className="mr-2 p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 focus:outline-none"
+                            className="btn-ghost h-11 w-11 rounded-2xl px-0 py-0"
                             aria-label="Volver atrás"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -55,31 +38,39 @@ function Navbar({ title = 'Vencedora Despachos' }) {
 
                         <img
                             src="./images/logo.png"
-                            alt="Vencedora Despachos Logo"
-                            className="h-8 w-auto object-contain cursor-pointer"
+                            alt="Inversiones Puengar Logo"
+                            className="h-10 w-auto cursor-pointer object-contain"
                             onClick={handleGoHome}
                             onError={(e) => {
                                 console.error('Error cargando imagen:', e.target.src);
-                                // Intentar ruta alternativa
                                 e.target.src = '/images/logo.png';
                             }}
                         />
-                        {/* Title removed as requested */}
-                        {/*  {getRoleBadge()} */}
+
+                        
                     </div>
-                    <div className="flex items-center space-x-4">
+
+                    <div className="flex items-center gap-3 sm:gap-4">
                         <ThemeToggle />
                         {user && (
                             <>
-                                <span className="text-sm text-gray-700 dark:text-gray-300 font-body">
-                                    {user.username}
-                                </span>
+                                <div className="hidden text-right sm:block">
+                                    <p className="font-body text-sm font-medium text-slate-800 dark:text-slate-100">
+                                        {user.username}
+                                    </p>
+                                    <p className="font-body text-xs uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                                        {user.role}
+                                    </p>
+                                </div>
                                 <button
                                     onClick={handleLogout}
-                                    className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-body transition-colors"
+                                    className="btn-secondary px-4 py-2.5"
                                 >
                                     Cerrar Sesión
                                 </button>
+                                <span className="sr-only">
+                                    {user.username}
+                                </span>
                             </>
                         )}
                     </div>

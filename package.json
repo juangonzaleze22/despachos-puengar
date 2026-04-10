@@ -1,7 +1,7 @@
 {
-  "name": "vencedora-despachos",
+  "name": "inversiones-puengar",
   "version": "1.0.21",
-  "description": "Aplicación de escritorio para gestión de despachos",
+  "description": "Aplicación de escritorio de Inversiones Puengar",
   "main": "electron/main.js",
   "type": "module",
   "scripts": {
@@ -49,8 +49,8 @@
     "electron": "^28.0.0"
   },
   "build": {
-    "appId": "com.vencedora.despachos",
-    "productName": "Vencedora Despachos",
+    "appId": "com.inversiones.puengar",
+    "productName": "Inversiones Puengar",
     "directories": {
       "output": "release"
     },
@@ -80,7 +80,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Vencedora Despachos"
+      "shortcutName": "Inversiones Puengar"
     }
   }
 }

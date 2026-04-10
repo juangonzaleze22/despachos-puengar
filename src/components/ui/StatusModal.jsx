@@ -22,10 +22,9 @@ const StatusModal = ({ isOpen, onClose, type = 'info', title, message, onConfirm
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={defaultConfig.title}>
             <div className="flex flex-col items-center justify-center space-y-6">
-                {/* Icon Container */}
                 <div className={`p-4 rounded-full ${isSuccess ? 'bg-green-100 dark:bg-green-900/30 text-green-500 dark:text-green-400' :
                         isError ? 'bg-red-100 dark:bg-red-900/30 text-red-500 dark:text-red-400' :
-                            'bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400'
+                            'bg-brand-100 dark:bg-brand-900/30 text-brand-500 dark:text-brand-400'
                     }`}>
                     {isSuccess && (
                         <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,21 +43,19 @@ const StatusModal = ({ isOpen, onClose, type = 'info', title, message, onConfirm
                     )}
                 </div>
 
-                {/* Message */}
                 <div className="text-center">
-                    <p className="text-lg text-gray-700 dark:text-gray-300 font-body leading-relaxed">
+                    <p className="font-body text-lg leading-relaxed text-slate-700 dark:text-slate-300">
                         {message}
                     </p>
                 </div>
 
-                {/* Action Button */}
                 <button
                     onClick={handleConfirm}
-                    className={`w-full sm:w-auto px-8 py-2.5 rounded-lg text-white font-medium transition-all transform hover:scale-105 ${isSuccess
-                            ? 'bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 shadow-lg shadow-green-500/30'
+                    className={`w-full sm:w-auto px-8 py-3 ${isSuccess
+                            ? 'btn-base bg-green-600 text-white shadow-lg shadow-green-500/20 hover:bg-green-700 focus:ring-green-200 dark:focus:ring-green-500/20'
                             : isError
-                                ? 'bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 shadow-lg shadow-red-500/30'
-                                : 'bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 shadow-lg shadow-blue-500/30'
+                                ? 'btn-base bg-red-600 text-white shadow-lg shadow-red-500/20 hover:bg-red-700 focus:ring-red-200 dark:focus:ring-red-500/20'
+                                : 'btn-primary shadow-glow'
                         }`}
                 >
                     {defaultConfig.confirmText}
