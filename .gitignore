@@ -7,6 +7,8 @@ yarn.lock
 dist/
 build/
 .astro/
+dist/
+release/
 src/css/output.css
 
 # Fuentes (archivos grandes, descargar manualmente)
